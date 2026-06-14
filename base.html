@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}TripBoard{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-plane">✈</span>
+    <span class="logo-text">Trip<strong>Board</strong></span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="{{ url_for('dashboard') }}"
+       class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M3 5a2 2 0 012-2h10a2 2 0 012 2v3H3V5z"/>
+        <rect x="3" y="10" width="14" height="7" rx="1"/>
+      </svg>
+      Dashboard
+    </a>
+
+    <a href="{{ url_for('trips_list') }}"
+       class="nav-item {% if request.endpoint in ['trips_list','trip_detail'] %}active{% endif %}">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+        <circle cx="10" cy="10" r="8"/>
+        <path d="M2 10h16M10 2a14 14 0 010 16"/>
+      </svg>
+      My Trips
+    </a>
+
+    <a href="{{ url_for('trip_create') }}"
+       class="nav-item {% if request.endpoint == 'trip_create' %}active{% endif %}">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+        <circle cx="10" cy="10" r="8"/>
+        <path d="M10 6v8M6 10h8"/>
+      </svg>
+      New Trip
+    </a>
+  </nav>
+
+  <div class="sidebar-foot">
+    <p class="sidebar-version">TripBoard v1.0</p>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main" id="main">
+  <header class="topbar">
+    <button class="burger" onclick="toggleSidebar()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <span class="topbar-title">{% block topbar_title %}TripBoard{% endblock %}</span>
+  </header>
+
+  <div class="page-body">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

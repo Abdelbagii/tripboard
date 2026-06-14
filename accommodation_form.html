@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Edit Accommodation — TripBoard{% endblock %}
+{% block topbar_title %}Edit Accommodation{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Edit</p>
+    <h1 class="page-title">Edit Accommodation</h1>
+  </div>
+  <a href="javascript:history.back()" class="btn btn-ghost">← Back</a>
+</div>
+
+<div class="form-card" style="max-width:680px">
+  <form method="POST">
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label">Hotel / Property Name <span class="req">*</span></label>
+        <input class="form-input" type="text" name="name" value="{{ accom.name }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Address</label>
+        <input class="form-input" type="text" name="address" value="{{ accom.address or '' }}" />
+      </div>
+    </div>
+    <div class="form-row-3">
+      <div class="form-group">
+        <label class="form-label">Check-in <span class="req">*</span></label>
+        <input class="form-input" type="date" name="checkin_date" value="{{ accom.checkin_date }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Check-out <span class="req">*</span></label>
+        <input class="form-input" type="date" name="checkout_date" value="{{ accom.checkout_date }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Booking Reference</label>
+        <input class="form-input mono-input" type="text" name="booking_ref" value="{{ accom.booking_ref or '' }}" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <input class="form-input" type="text" name="notes" value="{{ accom.notes or '' }}" />
+    </div>
+    <div class="form-actions">
+      <a href="javascript:history.back()" class="btn btn-ghost">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

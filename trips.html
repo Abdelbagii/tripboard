@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}My Trips — TripBoard{% endblock %}
+{% block topbar_title %}My Trips{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">All Trips</p>
+    <h1 class="page-title">My Trips</h1>
+  </div>
+  <a href="{{ url_for('trip_create') }}" class="btn btn-primary">+ New Trip</a>
+</div>
+
+<!-- ── SEARCH + FILTER ── -->
+<form method="GET" class="filter-bar">
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16">
+      <circle cx="9" cy="9" r="6"/><path d="M15 15l-3-3"/>
+    </svg>
+    <input class="search-input" type="text" name="q"
+           placeholder="Search trips or destinations…" value="{{ q }}" />
+  </div>
+
+  <div class="filter-tabs">
+    <a href="{{ url_for('trips_list', q=q) }}"
+       class="filter-tab {% if not status %}active{% endif %}">All</a>
+    <a href="{{ url_for('trips_list', q=q, status='Planning') }}"
+       class="filter-tab {% if status=='Planning' %}active{% endif %}">Planning</a>
+    <a href="{{ url_for('trips_list', q=q, status='Upcoming') }}"
+       class="filter-tab {% if status=='Upcoming' %}active{% endif %}">Upcoming</a>
+    <a href="{{ url_for('trips_list', q=q, status='Completed') }}"
+       class="filter-tab {% if status=='Completed' %}active{% endif %}">Completed</a>
+  </div>
+
+  <button class="btn btn-ghost" type="submit">Search</button>
+  {% if q or status %}
+  <a href="{{ url_for('trips_list') }}" class="btn btn-ghost">✕ Clear</a>
+  {% endif %}
+</form>
+
+{% if q or status %}
+<p class="result-count">{{ trips|length }} trip{{ 's' if trips|length != 1 }} found</p>
+{% endif %}
+
+{% if trips %}
+<div class="trip-card-grid trip-card-grid-full">
+  {% for trip in trips %}
+  <div class="trip-card status-{{ trip.status | lower | replace(' ','_') }}">
+    <div class="trip-card-top">
+      <div>
+        <p class="trip-dest">{{ trip.destination }}</p>
+        <h3 class="trip-name">{{ trip.name }}</h3>
+      </div>
+      <span class="status-badge status-{{ trip.status | lower | replace(' ','_') }}">{{ trip.status }}</span>
+    </div>
+
+    <div class="trip-card-meta">
+      <span>📅 {{ trip.start_date }} → {{ trip.end_date }}</span>
+      <span>⏱ {{ trip.duration }} day{{ 's' if trip.duration != 1 }}</span>
+    </div>
+
+    {% if trip.notes %}
+    <p class="trip-notes-preview">{{ trip.notes | truncate(80) }}</p>
+    {% endif %}
+
+    <div class="trip-card-footer">
+      <a href="{{ url_for('trip_detail', tid=trip.id) }}" class="btn-sm btn-outline">Open →</a>
+      <a href="{{ url_for('trip_edit',   tid=trip.id) }}" class="btn-sm btn-ghost-sm">Edit</a>
+      <form method="POST" action="{{ url_for('trip_delete', tid=trip.id) }}"
+            onsubmit="return confirmDelete('{{ trip.name }}')">
+        <button type="submit" class="btn-sm btn-danger">Delete</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% else %}
+<div class="empty-state">
+  <p class="empty-icon">🌍</p>
+  <h3 class="empty-title">No trips found</h3>
+  <p class="empty-sub">
+    {% if q or status %}Try different keywords or clear the filter.
+    {% else %}Create your first trip to get started.{% endif %}
+  </p>
+  {% if not q and not status %}
+  <a href="{{ url_for('trip_create') }}" class="btn btn-primary">+ New Trip</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

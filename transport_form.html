@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Edit Transport — TripBoard{% endblock %}
+{% block topbar_title %}Edit Transport{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Edit</p>
+    <h1 class="page-title">Edit Transport</h1>
+  </div>
+  <a href="javascript:history.back()" class="btn btn-ghost">← Back</a>
+</div>
+
+<div class="form-card" style="max-width:680px">
+  <form method="POST">
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-input" name="type">
+          {% for t in ['Flight','Train','Bus','Car','Other'] %}
+          <option value="{{ t }}" {% if trans.type == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Booking Reference</label>
+        <input class="form-input mono-input" type="text" name="booking_ref" value="{{ trans.booking_ref or '' }}" />
+      </div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label">From <span class="req">*</span></label>
+        <input class="form-input" type="text" name="from_location" value="{{ trans.from_location }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">To <span class="req">*</span></label>
+        <input class="form-input" type="text" name="to_location" value="{{ trans.to_location }}" required />
+      </div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label">Departure</label>
+        <input class="form-input" type="datetime-local" name="departure_time" value="{{ trans.departure_time or '' }}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Arrival</label>
+        <input class="form-input" type="datetime-local" name="arrival_time" value="{{ trans.arrival_time or '' }}" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <input class="form-input" type="text" name="notes" value="{{ trans.notes or '' }}" />
+    </div>
+    <div class="form-actions">
+      <a href="javascript:history.back()" class="btn btn-ghost">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

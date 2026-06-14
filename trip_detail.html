@@ -1,0 +1,398 @@
+{% extends "base.html" %}
+{% block title %}{{ trip.name }} — TripBoard{% endblock %}
+{% block topbar_title %}Trip Detail{% endblock %}
+
+{% block content %}
+<!-- ── HERO ── -->
+<div class="trip-hero status-bg-{{ trip.status | lower | replace(' ','_') }}">
+  <div class="trip-hero-left">
+    <p class="trip-hero-dest">📍 {{ trip.destination }}</p>
+    <h1 class="trip-hero-name">{{ trip.name }}</h1>
+    <div class="trip-hero-meta">
+      <span>📅 {{ trip.start_date }} → {{ trip.end_date }}</span>
+      <span>⏱ {{ trip.duration }} day{{ 's' if trip.duration != 1 }}</span>
+    </div>
+    {% if trip.notes %}<p class="trip-hero-notes">{{ trip.notes }}</p>{% endif %}
+  </div>
+  <div class="trip-hero-right">
+    <span class="status-badge status-{{ trip.status | lower | replace(' ','_') }} badge-lg">{{ trip.status }}</span>
+    <div class="trip-hero-actions">
+      <a href="{{ url_for('trip_edit', tid=trip.id) }}" class="btn btn-ghost">Edit Trip</a>
+      <form method="POST" action="{{ url_for('trip_delete', tid=trip.id) }}"
+            onsubmit="return confirmDelete('{{ trip.name }}')">
+        <button type="submit" class="btn btn-danger-outline">Delete</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ── TABS ── -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('itinerary', this)">🗓 Itinerary</button>
+  <button class="tab-btn"        onclick="switchTab('accommodation', this)">🏨 Accommodation</button>
+  <button class="tab-btn"        onclick="switchTab('transport', this)">🚀 Transport</button>
+  <button class="tab-btn"        onclick="switchTab('packing', this)">🎒 Packing
+    {% if total_items > 0 %}
+    <span class="tab-count">{{ packed_items }}/{{ total_items }}</span>
+    {% endif %}
+  </button>
+</div>
+
+<!-- ══════════════════════════ TAB: ITINERARY ══════════════════════════ -->
+<div class="tab-panel active" id="tab-itinerary">
+  <div class="panel-hdr">
+    <h2 class="panel-title">Day-by-Day Itinerary</h2>
+    <button class="btn btn-primary btn-sm-txt" onclick="toggleForm('addActivityForm')">+ Add Activity</button>
+  </div>
+
+  <!-- Add activity form -->
+  <div class="inline-form" id="addActivityForm" style="display:none">
+    <form method="POST" action="{{ url_for('activity_add', tid=trip.id) }}">
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Date <span class="req">*</span></label>
+          <input class="form-input" type="date" name="day_date" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Activity Title <span class="req">*</span></label>
+          <input class="form-input" type="text" name="title" placeholder="e.g. Visit Fushimi Inari" required />
+        </div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input class="form-input" type="text" name="location" placeholder="e.g. Fushimi Ward" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Start Time</label>
+          <input class="form-input" type="time" name="start_time" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">End Time</label>
+          <input class="form-input" type="time" name="end_time" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <input class="form-input" type="text" name="notes" placeholder="Optional notes…" />
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" onclick="toggleForm('addActivityForm')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Activity</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Timeline -->
+  {% if itinerary %}
+  <div class="timeline">
+    {% for day, acts in itinerary.items() %}
+    <div class="timeline-day">
+      <div class="timeline-day-hdr">
+        <span class="day-dot"></span>
+        <span class="day-label">{{ day }}</span>
+      </div>
+      {% for act in acts %}
+      <div class="activity-card">
+        <div class="activity-time">
+          {% if act.start_time %}{{ act.start_time }}{% if act.end_time %} – {{ act.end_time }}{% endif %}
+          {% else %}<span class="time-empty">–</span>{% endif %}
+        </div>
+        <div class="activity-body">
+          <p class="activity-title">{{ act.title }}</p>
+          {% if act.location %}<p class="activity-loc">📍 {{ act.location }}</p>{% endif %}
+          {% if act.notes   %}<p class="activity-notes">{{ act.notes }}</p>{% endif %}
+        </div>
+        <div class="activity-actions">
+          <a href="{{ url_for('activity_edit', aid=act.id) }}" class="btn-xs">Edit</a>
+          <form method="POST" action="{{ url_for('activity_delete', aid=act.id) }}"
+                onsubmit="return confirmDelete('this activity')">
+            <button type="submit" class="btn-xs btn-xs-danger">✕</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="tab-empty">No activities yet. Click <strong>+ Add Activity</strong> to plan your days.</div>
+  {% endif %}
+</div>
+
+<!-- ══════════════════════════ TAB: ACCOMMODATION ══════════════════════════ -->
+<div class="tab-panel" id="tab-accommodation">
+  <div class="panel-hdr">
+    <h2 class="panel-title">Accommodation</h2>
+    <button class="btn btn-primary btn-sm-txt" onclick="toggleForm('addAccomForm')">+ Add Hotel</button>
+  </div>
+
+  <div class="inline-form" id="addAccomForm" style="display:none">
+    <form method="POST" action="{{ url_for('accommodation_add', tid=trip.id) }}">
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Hotel / Property Name <span class="req">*</span></label>
+          <input class="form-input" type="text" name="name" placeholder="e.g. Nishiyama Onsen Keiunkan" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Address</label>
+          <input class="form-input" type="text" name="address" placeholder="e.g. 〒 Yamakura, Hayakawa" />
+        </div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group">
+          <label class="form-label">Check-in <span class="req">*</span></label>
+          <input class="form-input" type="date" name="checkin_date" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Check-out <span class="req">*</span></label>
+          <input class="form-input" type="date" name="checkout_date" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Booking Reference</label>
+          <input class="form-input mono-input" type="text" name="booking_ref" placeholder="e.g. BK-1234567" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <input class="form-input" type="text" name="notes" placeholder="e.g. Free breakfast included" />
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" onclick="toggleForm('addAccomForm')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+
+  {% if accommodations %}
+  <div class="card-list">
+    {% for a in accommodations %}
+    <div class="info-card">
+      <div class="info-card-top">
+        <div>
+          <p class="info-card-title">🏨 {{ a.name }}</p>
+          {% if a.address %}<p class="info-card-sub">{{ a.address }}</p>{% endif %}
+        </div>
+        <div class="info-card-actions">
+          <a href="{{ url_for('accommodation_edit', aid=a.id) }}" class="btn-sm btn-ghost-sm">Edit</a>
+          <form method="POST" action="{{ url_for('accommodation_delete', aid=a.id) }}"
+                onsubmit="return confirmDelete('{{ a.name }}')">
+            <button type="submit" class="btn-sm btn-danger">Del</button>
+          </form>
+        </div>
+      </div>
+      <div class="info-card-meta">
+        <span>📅 Check-in: {{ a.checkin_date }}</span>
+        <span>📅 Check-out: {{ a.checkout_date }}</span>
+        {% if a.booking_ref %}<span class="ref-chip">🔖 {{ a.booking_ref }}</span>{% endif %}
+      </div>
+      {% if a.notes %}<p class="info-card-notes">{{ a.notes }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="tab-empty">No accommodation added yet.</div>
+  {% endif %}
+</div>
+
+<!-- ══════════════════════════ TAB: TRANSPORT ══════════════════════════ -->
+<div class="tab-panel" id="tab-transport">
+  <div class="panel-hdr">
+    <h2 class="panel-title">Transport</h2>
+    <button class="btn btn-primary btn-sm-txt" onclick="toggleForm('addTransportForm')">+ Add Transport</button>
+  </div>
+
+  <div class="inline-form" id="addTransportForm" style="display:none">
+    <form method="POST" action="{{ url_for('transport_add', tid=trip.id) }}">
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select class="form-input" name="type">
+            {% for t in ['Flight','Train','Bus','Car','Other'] %}
+            <option value="{{ t }}">{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Booking Reference</label>
+          <input class="form-input mono-input" type="text" name="booking_ref" placeholder="e.g. MH-A23491" />
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">From <span class="req">*</span></label>
+          <input class="form-input" type="text" name="from_location" placeholder="e.g. Kuala Lumpur (KUL)" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">To <span class="req">*</span></label>
+          <input class="form-input" type="text" name="to_location" placeholder="e.g. Osaka (KIX)" required />
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Departure Date & Time</label>
+          <input class="form-input" type="datetime-local" name="departure_time" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Arrival Date & Time</label>
+          <input class="form-input" type="datetime-local" name="arrival_time" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <input class="form-input" type="text" name="notes" placeholder="e.g. Window seat, terminal 2" />
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" onclick="toggleForm('addTransportForm')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+
+  {% if transports %}
+  <div class="card-list">
+    {% for t in transports %}
+    {% set icons = {'Flight':'✈️','Train':'🚄','Bus':'🚌','Car':'🚗','Other':'🚀'} %}
+    <div class="info-card transport-card">
+      <div class="info-card-top">
+        <div class="transport-route">
+          <span class="transport-icon">{{ icons.get(t.type, '🚀') }}</span>
+          <div>
+            <p class="transport-type-label">{{ t.type }}</p>
+            <p class="transport-route-text">{{ t.from_location }} → {{ t.to_location }}</p>
+          </div>
+        </div>
+        <div class="info-card-actions">
+          <a href="{{ url_for('transport_edit', tid=t.id) }}" class="btn-sm btn-ghost-sm">Edit</a>
+          <form method="POST" action="{{ url_for('transport_delete', tid=t.id) }}"
+                onsubmit="return confirmDelete('this transport leg')">
+            <button type="submit" class="btn-sm btn-danger">Del</button>
+          </form>
+        </div>
+      </div>
+      <div class="info-card-meta">
+        {% if t.departure_time %}<span>🛫 {{ t.departure_time }}</span>{% endif %}
+        {% if t.arrival_time   %}<span>🛬 {{ t.arrival_time }}</span>{% endif %}
+        {% if t.booking_ref    %}<span class="ref-chip">🔖 {{ t.booking_ref }}</span>{% endif %}
+      </div>
+      {% if t.notes %}<p class="info-card-notes">{{ t.notes }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="tab-empty">No transport records added yet.</div>
+  {% endif %}
+</div>
+
+<!-- ══════════════════════════ TAB: PACKING ══════════════════════════ -->
+<div class="tab-panel" id="tab-packing">
+  <div class="panel-hdr">
+    <h2 class="panel-title">Packing Checklist
+      {% if total_items > 0 %}
+      <span class="pack-progress">{{ packed_items }}/{{ total_items }} packed</span>
+      {% endif %}
+    </h2>
+    <button class="btn btn-primary btn-sm-txt" onclick="toggleForm('addPackForm')">+ Add Item</button>
+  </div>
+
+  <!-- Progress bar -->
+  {% if total_items > 0 %}
+  <div class="pack-bar-wrap">
+    <div class="pack-bar-track">
+      <div class="pack-bar-fill" style="width:{{ ((packed_items / total_items) * 100)|round|int }}%"></div>
+    </div>
+    <span class="pack-bar-pct">{{ ((packed_items / total_items) * 100)|round|int }}%</span>
+  </div>
+  {% endif %}
+
+  <div class="inline-form" id="addPackForm" style="display:none">
+    <form method="POST" action="{{ url_for('packing_add', tid=trip.id) }}">
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Item Name <span class="req">*</span></label>
+          <input class="form-input" type="text" name="item" placeholder="e.g. Passport" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-input" name="category">
+            {% for cat in ['Documents','Clothing','Toiletries','Electronics','Medicine','Snacks','General'] %}
+            <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" onclick="toggleForm('addPackForm')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Item</button>
+      </div>
+    </form>
+  </div>
+
+  {% if packing %}
+  <div class="pack-categories">
+    {% for category, items in packing.items() %}
+    <div class="pack-cat-section">
+      <h3 class="pack-cat-title">{{ category }}
+        <span class="pack-cat-count">{{ items | selectattr('packed', 'equalto', 1) | list | length }}/{{ items|length }}</span>
+      </h3>
+      {% for item in items %}
+      <div class="pack-item {% if item.packed %}packed{% endif %}" id="pitem-{{ item.id }}">
+        <button class="pack-check" onclick="togglePack({{ item.id }})"
+                aria-label="Toggle packed">
+          {% if item.packed %}✓{% endif %}
+        </button>
+        <span class="pack-item-name">{{ item.item }}</span>
+        <form method="POST" action="{{ url_for('packing_delete', pid=item.id) }}"
+              class="pack-del-form">
+          <button type="submit" class="pack-del-btn" title="Remove item">✕</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="tab-empty">No items in checklist yet.</div>
+  {% endif %}
+</div>
+
+<!-- Handle tab from URL hash -->
+<script>
+  // Auto-open the correct tab based on URL hash
+  const hash = window.location.hash.replace('#','');
+  const tabMap = {
+    'itinerary': 'itinerary',
+    'accommodation': 'accommodation',
+    'transport': 'transport',
+    'packing': 'packing',
+  };
+  if (hash && tabMap[hash]) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + tabMap[hash]).classList.add('active');
+    // activate matching button
+    const buttons = document.querySelectorAll('.tab-btn');
+    const order   = ['itinerary','accommodation','transport','packing'];
+    const idx     = order.indexOf(hash);
+    if (idx >= 0 && buttons[idx]) buttons[idx].classList.add('active');
+  }
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function togglePack(id) {
+  const res  = await fetch(`/packing/${id}/toggle`, { method: 'POST' });
+  const data = await res.json();
+  const el   = document.getElementById(`pitem-${id}`);
+  const btn  = el.querySelector('.pack-check');
+  if (data.packed) {
+    el.classList.add('packed');
+    btn.textContent = '✓';
+  } else {
+    el.classList.remove('packed');
+    btn.textContent = '';
+  }
+}
+</script>
+{% endblock %}

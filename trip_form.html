@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Trip — TripBoard{% endblock %}
+{% block topbar_title %}{{ action }} Trip{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">{{ action }} Trip</p>
+    <h1 class="page-title">{% if action == 'Create' %}Plan a New Trip{% else %}Edit Trip{% endif %}</h1>
+  </div>
+  <a href="{{ url_for('trips_list') }}" class="btn btn-ghost">← Back</a>
+</div>
+
+<div class="form-card" style="max-width:720px">
+  <form method="POST">
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label" for="name">Trip Name <span class="req">*</span></label>
+        <input class="form-input" type="text" id="name" name="name"
+               placeholder="e.g. Summer Adventure in Kyoto"
+               value="{{ trip.name if trip else '' }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="destination">Destination <span class="req">*</span></label>
+        <input class="form-input" type="text" id="destination" name="destination"
+               placeholder="e.g. Kyoto, Japan"
+               value="{{ trip.destination if trip else '' }}" required />
+      </div>
+    </div>
+
+    <div class="form-row-3">
+      <div class="form-group">
+        <label class="form-label" for="start_date">Start Date <span class="req">*</span></label>
+        <input class="form-input" type="date" id="start_date" name="start_date"
+               value="{{ trip.start_date if trip else '' }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="end_date">End Date <span class="req">*</span></label>
+        <input class="form-input" type="date" id="end_date" name="end_date"
+               value="{{ trip.end_date if trip else '' }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="status">Status</label>
+        <select class="form-input" id="status" name="status">
+          {% for s in ['Planning','Upcoming','Completed'] %}
+          <option value="{{ s }}" {% if trip and trip.status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="notes">Notes</label>
+      <textarea class="form-input form-textarea" id="notes" name="notes"
+                placeholder="Any details, goals, or reminders for this trip…">{{ trip.notes if trip else '' }}</textarea>
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('trips_list') }}" class="btn btn-ghost">Cancel</a>
+      <button type="submit" class="btn btn-primary">
+        {% if action == 'Create' %}Create Trip{% else %}Save Changes{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

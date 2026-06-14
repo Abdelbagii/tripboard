@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — TripBoard{% endblock %}
+{% block topbar_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Welcome back</p>
+    <h1 class="page-title">Your Travel Hub</h1>
+  </div>
+  <a href="{{ url_for('trip_create') }}" class="btn btn-primary">+ New Trip</a>
+</div>
+
+<!-- ── STAT CARDS ── -->
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-icon-bg bg-coral">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" width="22" height="22">
+        <circle cx="10" cy="10" r="8"/><path d="M2 10h16M10 2a14 14 0 010 16"/>
+      </svg>
+    </div>
+    <div class="stat-text">
+      <p class="stat-label">Total Trips</p>
+      <p class="stat-value">{{ total_trips }}</p>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon-bg bg-sky">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" width="22" height="22">
+        <path d="M3 8l7-5 7 5v8a1 1 0 01-1 1H4a1 1 0 01-1-1V8z"/>
+        <path d="M8 17v-7h4v7"/>
+      </svg>
+    </div>
+    <div class="stat-text">
+      <p class="stat-label">Upcoming</p>
+      <p class="stat-value">{{ upcoming_trips }}</p>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon-bg bg-green">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" width="22" height="22">
+        <path d="M5 10l4 4 6-7"/>
+      </svg>
+    </div>
+    <div class="stat-text">
+      <p class="stat-label">Completed</p>
+      <p class="stat-value">{{ completed_trips }}</p>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon-bg bg-violet">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" width="22" height="22">
+        <rect x="3" y="3" width="14" height="4" rx="1"/>
+        <path d="M3 11h14M3 15h10"/>
+      </svg>
+    </div>
+    <div class="stat-text">
+      <p class="stat-label">Total Activities</p>
+      <p class="stat-value">{{ total_activities }}</p>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon-bg bg-amber">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" width="22" height="22">
+        <rect x="3" y="2" width="11" height="16" rx="1"/>
+        <path d="M6 6h5M6 9h5M6 12h3"/>
+        <circle cx="15" cy="15" r="4"/>
+        <path d="M13.5 15h3M15 13.5v3"/>
+      </svg>
+    </div>
+    <div class="stat-text">
+      <p class="stat-label">Items to Pack</p>
+      <p class="stat-value">{{ unpacked_items }}</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── RECENT TRIPS ── -->
+<section class="dash-section">
+  <div class="section-hdr">
+    <h2 class="section-title">Recent Trips</h2>
+    <a href="{{ url_for('trips_list') }}" class="section-link">View all →</a>
+  </div>
+
+  {% if recent_trips %}
+  <div class="trip-card-grid">
+    {% for trip in recent_trips %}
+    <a href="{{ url_for('trip_detail', tid=trip.id) }}" class="trip-card status-{{ trip.status | lower | replace(' ','_') }}">
+      <div class="trip-card-top">
+        <div>
+          <p class="trip-dest">{{ trip.destination }}</p>
+          <h3 class="trip-name">{{ trip.name }}</h3>
+        </div>
+        <span class="status-badge status-{{ trip.status | lower | replace(' ','_') }}">{{ trip.status }}</span>
+      </div>
+      <div class="trip-card-meta">
+        <span>📅 {{ trip.start_date }}</span>
+        <span>⏱ {{ trip.duration }} day{{ 's' if trip.duration != 1 }}</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <p class="empty-icon">✈️</p>
+    <h3 class="empty-title">No trips yet</h3>
+    <p class="empty-sub">Start planning your first adventure.</p>
+    <a href="{{ url_for('trip_create') }}" class="btn btn-primary">+ Create a Trip</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
